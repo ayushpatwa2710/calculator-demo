@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --body-graphite: #2B2A28;
+    --body-graphite-light: #38362f;
+    --panel-sage: #C7D0C1;
+    --panel-sage-dark: #b3bdac;
+    --ink-green: #1F2A1F;
+    --accent-orange: #E8622C;
+    --accent-orange-dark: #c94f1e;
+    --equals-green: #3D5A3D;
+    --equals-green-dark: #2c4230;
+    --key-dark: #3A3836;
+    --key-dark-light: #45423d;
+    --key-text: #F5F2EC;
+    --screw: #17171614;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    margin:0;
+  }
+
+  body{
+    background:
+      radial-gradient(circle at 20% 15%, #3a3833 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #24231f 0%, transparent 50%),
+      #1c1b19;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:32px 16px;
+    font-family:'Space Grotesk', sans-serif;
+  }
+
+  .device{
+    width:340px;
+    max-width:100%;
+    background: linear-gradient(160deg, var(--body-graphite-light), var(--body-graphite) 60%);
+    border-radius:22px;
+    padding:22px 20px 26px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.6),
+      0 2px 0 rgba(255,255,255,0.04) inset,
+      0 -2px 8px rgba(0,0,0,0.4) inset;
+    position:relative;
+  }
+
+  .device::before{
+    content:"";
+    position:absolute;
+    top:12px; left:12px; right:12px; bottom:12px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,0.03);
+    pointer-events:none;
+  }
+
+  .brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:2px 6px 14px;
+  }
+
+  .brand{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:#8a877e;
+    text-transform:uppercase;
+  }
+
+  .dots{
+    display:flex;
+    gap:6px;
+  }
+  .dots span{
+    width:5px; height:5px; border-radius:50%;
+    background:#55524a;
+  }
+
+  .screen-wrap{
+    background: linear-gradient(180deg, #9fac96, var(--panel-sage) 12%, var(--panel-sage-dark) 100%);
+    border-radius:10px;
+    padding:18px 16px 14px;
+    box-shadow:
+      0 4px 10px rgba(0,0,0,0.35) inset,
+      0 1px 0 rgba(255,255,255,0.15);
+    position:relative;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+
+  .screen-wrap::after{
+    content:"";
+    position:absolute;
+    top:0; left:-30%;
+    width:60%; height:100%;
+    background:linear-gradient(115deg, rgba(255,255,255,0.14), transparent 60%);
+    pointer-events:none;
+  }
+
+  .screen-expr{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    min-height:16px;
+    color: rgba(31,42,31,0.55);
+    text-align:right;
+    letter-spacing:0.02em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-bottom:4px;
+  }
+
+  .screen-result{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:38px;
+    color: var(--ink-green);
+    text-align:right;
+    letter-spacing:0.01em;
+    line-height:1.1;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    text-shadow: 0 0 1px rgba(31,42,31,0.25);
+  }
+
+  .keys{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+  }
+
+  button.key{
+    appearance:none;
+    border:none;
+    outline:none;
+    cursor:pointer;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:18px;
+    color: var(--key-text);
+    height:58px;
+    border-radius:10px;
+    background: linear-gradient(180deg, var(--key-dark-light), var(--key-dark));
+    box-shadow:
+      0 3px 0 #221f1c,
+      0 5px 8px rgba(0,0,0,0.35);
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+    position:relative;
+  }
+
+  button.key:active{
+    transform: translateY(3px);
+    box-shadow:
+      0 0 0 #221f1c,
+      0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  button.key.op{
+    background: linear-gradient(180deg, #f0713c, var(--accent-orange));
+    box-shadow:
+      0 3px 0 var(--accent-orange-dark),
+      0 5px 8px rgba(0,0,0,0.35);
+    font-size:20px;
+  }
+  button.key.op:active{
+    box-shadow: 0 0 0 var(--accent-orange-dark);
+  }
+
+  button.key.func{
+    background: linear-gradient(180deg, #55524a, #45423b);
+    color:#e9e6dd;
+    font-size:15px;
+  }
+  button.key.func:active{
+    box-shadow: 0 0 0 #221f1c;
+  }
+
+  button.key.equals{
+    background: linear-gradient(180deg, #4c6e4c, var(--equals-green));
+    box-shadow:
+      0 3px 0 var(--equals-green-dark),
+      0 5px 8px rgba(0,0,0,0.35);
+    grid-column: span 2;
+  }
+  button.key.equals:active{
+    box-shadow: 0 0 0 var(--equals-green-dark);
+  }
+
+  button.key.zero{
+    grid-column: span 2;
+  }
+
+  button.key:focus-visible{
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    button.key{ transition:none; }
+  }
+
+  @media (max-width:360px){
+    .screen-result{ font-size:32px; }
+    button.key{ height:52px; font-size:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="brand-row">
+    <span class="brand">Model 01 · Solar</span>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen-expr" id="expr">&nbsp;</div>
+    <div class="screen-result" id="result">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="key func" data-action="clear">AC</button>
+    <button class="key func" data-action="negate">+/–</button>
+    <button class="key func" data-action="percent">%</button>
+    <button class="key op" data-action="op" data-op="÷">÷</button>
+
+    <button class="key" data-action="num" data-num="7">7</button>
+    <button class="key" data-action="num" data-num="8">8</button>
+    <button class="key" data-action="num" data-num="9">9</button>
+    <button class="key op" data-action="op" data-op="×">×</button>
+
+    <button class="key" data-action="num" data-num="4">4</button>
+    <button class="key" data-action="num" data-num="5">5</button>
+    <button class="key" data-action="num" data-num="6">6</button>
+    <button class="key op" data-action="op" data-op="−">−</button>
+
+    <button class="key" data-action="num" data-num="1">1</button>
+    <button class="key" data-action="num" data-num="2">2</button>
+    <button class="key" data-action="num" data-num="3">3</button>
+    <button class="key op" data-action="op" data-op="+">+</button>
+
+    <button class="key zero" data-action="num" data-num="0">0</button>
+    <button class="key" data-action="decimal">.</button>
+    <button class="key equals" data-action="equals">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const exprEl = document.getElementById('expr');
+  const resultEl = document.getElementById('result');
+
+  let current = "0";
+  let previous = null;
+  let operator = null;
+  let justEvaluated = false;
+
+  const OPS = { "÷": (a,b)=>a/b, "×": (a,b)=>a*b, "−": (a,b)=>a-b, "+": (a,b)=>a+b };
+
+  function formatNumber(n){
+    if (!isFinite(n)) return "Error";
+    let s = n.toString();
+    if (s.length > 12) {
+      s = parseFloat(n.toPrecision(10)).toString();
+    }
+    return s;
+  }
+
+  function updateScreen(){
+    resultEl.textContent = current;
+    if (operator && previous !== null){
+      exprEl.textContent = `${formatNumber(previous)} ${operator}`;
+    } else {
+      exprEl.textContent = "\u00a0";
+    }
+  }
+
+  function inputNum(d){
+    if (justEvaluated){
+      current = d;
+      justEvaluated = false;
+    } else if (current === "0"){
+      current = d;
+    } else {
+      if (current.replace('-','').replace('.','').length >= 12) return;
+      current += d;
+    }
+    updateScreen();
+  }
+
+  function inputDecimal(){
+    if (justEvaluated){
+      current = "0.";
+      justEvaluated = false;
+    } else if (!current.includes(".")){
+      current += ".";
+    }
+    updateScreen();
+  }
+
+  function chooseOperator(op){
+    if (operator && previous !== null && !justEvaluated){
+      evaluate();
+    }
+    previous = parseFloat(current);
+    operator = op;
+    justEvaluated = false;
+    current = "0";
+    updateScreen();
+  }
+
+  function evaluate(){
+    if (operator === null || previous === null) return;
+    const a = previous;
+    const b = parseFloat(current);
+    const r = OPS[operator](a, b);
+    current = formatNumber(r);
+    previous = null;
+    operator = null;
+    justEvaluated = true;
+    updateScreen();
+  }
+
+  function clearAll(){
+    current = "0";
+    previous = null;
+    operator = null;
+    justEvaluated = false;
+    updateScreen();
+  }
+
+  function negate(){
+    if (current === "0") return;
+    current = current.startsWith("-") ? current.slice(1) : "-" + current;
+    updateScreen();
+  }
+
+  function percent(){
+    current = formatNumber(parseFloat(current) / 100);
+    updateScreen();
+  }
+
+  document.querySelectorAll('.key').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const action = btn.dataset.action;
+      if (action === 'num') inputNum(btn.dataset.num);
+      else if (action === 'decimal') inputDecimal();
+      else if (action === 'op') chooseOperator(btn.dataset.op);
+      else if (action === 'equals') evaluate();
+      else if (action === 'clear') clearAll();
+      else if (action === 'negate') negate();
+      else if (action === 'percent') percent();
+    });
+  });
+
+  window.addEventListener('keydown', (e)=>{
+    if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+    else if (e.key === '.') inputDecimal();
+    else if (e.key === '+') chooseOperator('+');
+    else if (e.key === '-') chooseOperator('−');
+    else if (e.key === '*') chooseOperator('×');
+    else if (e.key === '/') { e.preventDefault(); chooseOperator('÷'); }
+    else if (e.key === 'Enter' || e.key === '=') evaluate();
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === '%') percent();
+    else if (e.key === 'Backspace'){
+      current = current.length > 1 ? current.slice(0,-1) : "0";
+      updateScreen();
+    }
+  });
+
+  updateScreen();
+})();
+</script>
+
+</body>
+</html>
